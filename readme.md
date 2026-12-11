@@ -48,26 +48,30 @@ import throttles from 'https://unpkg.com/throttles/priority/index.mjs';
 import throttles from 'throttles';
 
 const API = 'https://pokeapi.co/api/v2/pokemon';
-const getPokemon = id => fetch(`${API}/${id}`).then(r => r.json());
+const getPokemon = async name => {
+	const response = await fetch(`${API}/${name}`);
+	if (!response.ok) throw new Error(`HTTP ${response.status}`);
+	return response.json();
+};
 
 // Limit concurrency to 3
 const [toAdd, isDone] = throttles(3);
 
 // What we'll fetch
-const pokemon = ['bulbasaur', 'ivysaur', 'venusaur', 'charmander', 'charmeleon', 'charizard', ...];
+const pokemon = ['bulbasaur', 'ivysaur', 'venusaur', 'charmander', 'charmeleon', 'charizard'];
 
-// Loop list, enqueuing each Pokemon
-// ~> Always keeps 3 requests active at a time
-// ~> When complete, marks itself complete via `isDone()`
-pokemon.forEach(name => {
-	toAdd(() => {
-		getPokemon(name).then(isDone);
+// Release a slot whether the request succeeds or fails.
+for (const name of pokemon) {
+	toAdd(async () => {
+		try {
+			console.log(await getPokemon(name));
+		} catch (error) {
+			console.error(`Could not load ${name}:`, error);
+		} finally {
+			isDone();
+		}
 	});
-});
-
-// Or, use `Array.map` to wrap our `getPokemon` function
-// ~> This still fetches Pokemon 3 at once
-pokemon.map(x => () => getPokemon(x).then(isDone)).forEach(toAdd);
+}
 ```
 
 
