@@ -22,8 +22,8 @@ export default function (limit) {
 
 	function run() {
 		if (wip < limit && sum > 0) {
-			(qhigh.shift() || qlow.shift())();
 			sum--; wip++; // is now WIP
+			(qhigh.shift() || qlow.shift())();
 		}
 	}
 

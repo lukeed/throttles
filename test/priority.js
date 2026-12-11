@@ -202,4 +202,18 @@ test('isHigh :: but unseen!', async () => {
 	assert.is(plan, 1);
 });
 
+test('usage :: a callback may complete synchronously', () => {
+	const [toAdd, isDone] = throttle(1);
+	const order = [];
+	toAdd(() => {
+		order.push('first');
+		isDone();
+	});
+	toAdd(() => {
+		order.push('second');
+		isDone();
+	}, true);
+	assert.equal(order, ['first', 'second']);
+});
+
 test.run();
