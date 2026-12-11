@@ -47,4 +47,19 @@ test('usage :: custom limit', async () => {
 	assert.ok(bool, '~> ran 5 at a time');
 });
 
+test('usage :: counts a running callback before it queues another', () => {
+	const [toAdd, isDone] = throttle(1);
+	const order = [];
+	toAdd(() => {
+		order.push('first');
+		toAdd(() => {
+			order.push('second');
+			isDone();
+		});
+		order.push('first done');
+		isDone();
+	});
+	assert.equal(order, ['first', 'first done', 'second']);
+});
+
 test.run();

@@ -13,7 +13,8 @@ export default function (limit) {
 
 	function run() {
 		if (wip < limit && queue.length > 0) {
-			queue.shift()(); wip++; // is now WIP
+			wip++; // is now WIP
+			queue.shift()();
 		}
 	}
 
